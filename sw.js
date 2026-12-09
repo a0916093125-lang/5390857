@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hs-5390857-static-v20261114v32';
+const CACHE_NAME = 'hs-5390857-static-v20261209rp258';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -17,6 +17,8 @@ const PRECACHE_URLS = [
   '/assets/mep-scroll-world.css?v=20261114v32',
   '/assets/pricing-config.js?v=20261114v32',
   '/assets/cad-engine.js?v=20261114v32',
+  '/assets/pricing-config.js?v=20261209rp258',
+  '/assets/cad-engine.js?v=20261209rp258',
   '/assets/choice-cards.js?v=20261114v32',
   '/assets/mobile-ux.js?v=20261114v32',
   '/assets/mep-scroll-world.js?v=20261114v32',

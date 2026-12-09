@@ -1259,7 +1259,8 @@ const specCfg = MPV_SPEC_MAP[specKey];
 const tierKey = (scaleTierSelect && specCfg.tiers[scaleTierSelect.value]) ? scaleTierSelect.value : "tier_std";
 const tierCfg = specCfg.tiers[tierKey] || specCfg.tiers.tier_std;
 const qtyNum = clampNumber(qtySelect ? qtySelect.value : 1, 1, 10, 1);
-const discountFactor = qtyNum >= 2 ? 0.90 : 1;
+const fixedRp258 = !isAddonClean && specKey === "rp258_install" && tierKey === "tier_std";
+const discountFactor = !fixedRp258 && qtyNum >= 2 ? 0.90 : 1;
 let lowPrice = Math.round((isPriority ? tierCfg.minA : tierCfg.minB) * qtyNum * discountFactor);
 let highPrice = Math.round((isPriority ? tierCfg.maxA : tierCfg.maxB) * qtyNum * discountFactor);
 const addons = [
@@ -1862,13 +1863,14 @@ const mCfg = MPV_SPEC_MAP[specKey];
 const tierKey = (elMpvTier && mCfg.tiers[elMpvTier.value]) ? elMpvTier.value : "tier_std";
 const tCfg = mCfg.tiers[tierKey] || mCfg.tiers.tier_std;
 const mQty = isShopInstall ? shopQty : clampNumber(elMpvQty ? elMpvQty.value : 1, 1, 10, 1);
-const disc = mQty >= 2 ? 0.90 : 1;
-const pA = isShopInstall ? 3500 * mQty : Math.round(tCfg.qA * mQty * disc);
-const pB = isShopInstall ? 3500 * mQty : Math.round(tCfg.qB * mQty * disc);
+const fixedRp258 = isShopInstall || (isMpvStandalone && specKey === "rp258_install" && tierKey === "tier_std");
+const disc = !fixedRp258 && mQty >= 2 ? 0.90 : 1;
+const pA = fixedRp258 ? MPV_SPEC_MAP.rp258_install.tiers.tier_std.qA * mQty : Math.round(tCfg.qA * mQty * disc);
+const pB = fixedRp258 ? MPV_SPEC_MAP.rp258_install.tiers.tier_std.qA * mQty : Math.round(tCfg.qB * mQty * disc);
 const prefixTag = isMpvStandalone ? "【會轉都會修】" : "【會轉都會修・清洗同日順修特惠】";
 items.push({
 title: prefixTag + mCfg.name + "（" + tCfg.label + "｜基準級距 " + mCfg.rangeLabel + "）",
-spec: mCfg.spec + (!isShopInstall && mQty >= 2 ? "｜同項維修滿2件，全部維修件數打9折（不含其他加購或清洗費）" : "") + (isMpvStandalone ? "" : "｜與清洗保養工程同日施作，檢測與出工費另確認"),
+spec: mCfg.spec + (fixedRp258 ? "｜標準單獨到府安裝每組未稅 NT$3,500，不適用多件維修折扣" : (disc < 1 ? "｜同項維修滿2件，全部維修件數打9折（不含其他加購或清洗費）" : "")) + (isMpvStandalone ? "" : "｜與清洗保養工程同日施作，檢測與出工費另確認"),
 unit: mQty + " " + mCfg.unitName,
 priceA: pA,
 priceB: pB
@@ -2770,7 +2772,7 @@ let deliveryStr = "";
 let bonusStr = "";
 let itemTitle = "";
 if (mode === "rp258_standalone") {
-let tot = 3500 * qty;
+let tot = MPV_SPEC_MAP.rp258_install.tiers.tier_std.qA * qty;
 if (includeTax) tot = Math.round(tot * 1.05);
 priceStr = "NT$ " + tot.toLocaleString() + " 元（" + (includeTax ? "含 5% 營業稅" : "未稅") + "｜連工帶料到府完工價）";
 deliveryStr = "RP-258 排水器到府安裝及排水管檢查；設備適配、工法與工時待現場確認";

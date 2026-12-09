@@ -527,13 +527,14 @@ if (isMpv) {
 const mCfg = CONFIG.mpvSpecs[st.mpvSpec] || CONFIG.mpvSpecs.split_major;
 const tCfg = mCfg.tiers[st.mpvTier] || mCfg.tiers.tier_std;
 const mQty = isShopInstall ? st.shopQty : st.mpvQty;
-const disc = mQty >= 2 ? 0.90 : 1;
-const pA = isShopInstall ? 3500 * mQty : Math.round(tCfg.qA * mQty * disc);
-const pB = isShopInstall ? 3500 * mQty : Math.round(tCfg.qB * mQty * disc);
+const fixedRp258 = isShopInstall || (isMpvStandalone && st.mpvSpec === "rp258_install" && st.mpvTier === "tier_std");
+const disc = !fixedRp258 && mQty >= 2 ? 0.90 : 1;
+const pA = fixedRp258 ? CONFIG.mpvSpecs.rp258_install.tiers.tier_std.qA * mQty : Math.round(tCfg.qA * mQty * disc);
+const pB = fixedRp258 ? CONFIG.mpvSpecs.rp258_install.tiers.tier_std.qA * mQty : Math.round(tCfg.qB * mQty * disc);
 const prefix = isMpvStandalone ? "【機電檢修】" : "【機電檢修・清洗同日順修】";
 items.push({
 title: prefix + mCfg.name + "（" + tCfg.label + "｜基準級距 " + mCfg.rangeLabel + "）",
-spec: mCfg.spec + (!isShopInstall && mQty >= 2 ? "｜同項維修滿2件，全部維修件數打9折（不含其他加購或清洗費）" : "") + (isMpvStandalone ? "" : "｜與清洗保養工程同日施作，檢測與出工費另確認"),
+spec: mCfg.spec + (fixedRp258 ? "｜標準單獨到府安裝每組未稅 NT$3,500，不適用多件維修折扣" : (disc < 1 ? "｜同項維修滿2件，全部維修件數打9折（不含其他加購或清洗費）" : "")) + (isMpvStandalone ? "" : "｜與清洗保養工程同日施作，檢測與出工費另確認"),
 unit: mQty + " " + mCfg.unitName, priceA: pA, priceB: pB
 });
 if (isMpvStandalone) {
